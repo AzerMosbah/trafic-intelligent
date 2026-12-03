@@ -1,4 +1,5 @@
-# Smart Traffic: Anomaly Detection from Camera Flow
+Automatically detect a blocking incident on a monitored road section, within 5 minutes, by comparing live vehicle flow from existing cameras to a learned profile of normal traffic, and alert operators with the time and place.
+What it does NOT do : it does not predict car crashes 
 
 Computer Vision course project. The system uses road camera footage to **detect and
 classify vehicles** (car / truck), compute **traffic flow** per 5-minute window, compare it
