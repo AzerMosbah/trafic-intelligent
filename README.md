@@ -23,7 +23,7 @@ ByteTrack), compte les franchissements d'une ligne virtuelle, agrège le débit 
 | Calibration réel / synthétique | ✅ table `calibrations` |
 | Détection d'anomalie + cycle de vie d'alerte | ✅ `src/anomaly/` |
 | Alertes avec lieu | ✅ `trafic alerts` (jointure caméra) |
-| Évaluation sur vidéo réelle | ✅ voir `docs/EVALUATION.md` |
+| Évaluation sur vidéo réelle | ✅ SQLite **et** PostgreSQL 16, voir `docs/EVALUATION.md` |
 | Interface web / e-mail | ❌ hors périmètre (alerte en base uniquement) |
 
 ## Pipeline
@@ -51,6 +51,7 @@ python -m src.cli init-db
 ```
 
 Sans PostgreSQL, tout fonctionne aussi en SQLite (par défaut : `outputs/trafic.db`).
+Sous WSL, penser à `sudo service postgresql start` après chaque redémarrage.
 
 ## Démarrage rapide
 

@@ -66,7 +66,12 @@ d'alerte et la latence en quelques secondes.
 ```bash
 python -m src.cli replay --incident "2026-12-10 14:00" --drop 0.85
 python -m src.cli replay --incident "2026-12-10 14:00" --drop 0.40 --n 2
+
+# incident de 60 s : alerte à 14:05, clôture à 14:15 (m = 2 fenêtres calmes)
+python -m src.cli replay --incident "2026-11-18 14:00" --drop 0.85 --duration 60
 ```
+
+`--duration` est en **secondes** dans `inject` comme dans `replay` (défauts : 300 s et 1 800 s).
 
 ## Réglages du détecteur
 

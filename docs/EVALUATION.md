@@ -138,7 +138,36 @@ Le contrôle qualité de la vidéo source a relevé deux interruptions de 9,6 s 
 `trafic detect` sur une vidéo qui s'arrête au milieu d'une fenêtre — ici 14:15–14:20 reste
 `partielle` et ne produit ni alerte ni résolution.
 
-## 8. Limites
+## 8. Validation sur PostgreSQL (base cible)
+
+La même chaîne a été rejouée de bout en bout sur **PostgreSQL 16.16**, mêmes commandes, même
+vidéo. Résultats comparés à SQLite :
+
+| | SQLite | PostgreSQL |
+|---|---|---|
+| Passages après ingest | 1 113 | 1 113 (1 101 voitures, 12 camions) |
+| Passages après injection | 829 | 829 |
+| Créneaux de profil | 2 016 | 2 016 |
+| Fenêtres (débit) | 348 / 48 / 358 / 57 | identiques |
+| Référence / écart | voir §3 | identiques au chiffre près |
+| Alerte | 0,862 / 300 s / suspect | identique (`0.862427`, 300 s) |
+
+Cycle complet d'alerte sur PostgreSQL (`trafic replay`) :
+
+- incident de 60 s → ouverture à 14:05, **clôture à 14:15**, `statut = resolue`, latence 300 s ;
+- incident de 30 min → ouverture à 16:05, clôture à 16:40 ;
+- la relance du détecteur efface bien l'alerte précédente (clé étrangère
+  `detector_state.active_alert_id` libérée avant le `DELETE`).
+
+Deux défauts invisibles sur SQLite ont été trouvés par ce passage sur la base cible :
+
+1. `passages.direction` était `VARCHAR(10)` pour la valeur `descendante` (11 caractères) :
+   PostgreSQL refuse l'insertion, SQLite non. Corrigé en `VARCHAR(12)` et verrouillé par
+   `tests/test_schema.py`.
+2. `replay --duration` était en minutes alors que `inject --duration` est en secondes.
+   Unifié en secondes (défaut : 300 s pour `inject`, 1 800 s pour `replay`).
+
+## 9. Limites
 
 - 15 minutes = 3 fenêtres : la démo prouve la **détection** et la latence, pas la résolution
   d'une alerte (il faudrait ≥ 3 fenêtres calmes après l'incident). `trafic replay` le montre.

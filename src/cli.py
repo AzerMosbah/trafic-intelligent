@@ -167,7 +167,7 @@ def cmd_replay(args):
     day_start = pd.Timestamp(args.incident).normalize()
     day = generate_flow(str(day_start), days=1, seed=7)
     day = add_incident(day, args.incident,
-                       str(pd.Timestamp(args.incident) + pd.Timedelta(minutes=args.duration)),
+                       str(pd.Timestamp(args.incident) + pd.Timedelta(seconds=args.duration)),
                        drop=args.drop)
     flow = add_gap(day, profile, calibration=args.calibration)
     flow = flow.rename(columns={"time": "fenetre_debut"})
@@ -268,14 +268,16 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("inject")
     s.add_argument("--camera-config", default=CAMERA)
     s.add_argument("--start", required=True)
-    s.add_argument("--duration", type=float, default=300)
+    s.add_argument("--duration", type=float, default=300,
+                   help="duree de l incident en secondes (defaut 300 = une fenetre)")
     s.add_argument("--keep", type=float, default=0.15)
     s.set_defaults(func=cmd_inject)
 
     s = sub.add_parser("replay")
     s.add_argument("--camera-config", default=CAMERA)
     s.add_argument("--incident", default="2026-10-28 14:00")
-    s.add_argument("--duration", type=float, default=90)
+    s.add_argument("--duration", type=float, default=1800,
+                   help="duree de l incident en secondes (defaut 1800 = 30 min)")
     s.add_argument("--drop", type=float, default=0.85)
     s.add_argument("--calibration", type=float, default=1.0)
     s.add_argument("--threshold", type=float, default=FAST.threshold)
