@@ -10,7 +10,9 @@ What it does, step by step:
     4. Write the annotated frames to a new video and print a summary.
 
 Note: this counts *detections per frame*, NOT unique vehicles. The same car
-appears in many frames. Counting unique vehicles needs tracking (next step).
+appears in many frames. Counting unique vehicles needs tracking: see
+`src/detection/tracker.py` and `src/detection/pipeline.py`, and the full chain
+`python -m src.cli ingest --video ...`.
 """
 import argparse
 from collections import Counter
@@ -52,6 +54,8 @@ def main():
     # Prepare the output video writer
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     writer = cv2.VideoWriter(args.out, cv2.VideoWriter_fourcc(*"mp4v"), fps, (width, height))
+    if not writer.isOpened():
+        raise SystemExit(f"Cannot write video: {args.out}")
 
     # 2. Load the model (downloads the weights the first time)
     model = YOLO(args.model)

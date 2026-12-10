@@ -1,0 +1,9 @@
+camera_id: 1
+nom: "SR-22 WB @ City Dr"
+troncon: "SR-22 Westbound - Orange, CA"
+latitude: 33.7866
+longitude: -117.8506
+start_time: "2026-12-10 14:00:00"
+line: [[0.0, 0.45], [1.0, 0.45]]
+direction: both
+nb_lignes: 1

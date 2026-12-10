@@ -1,52 +1,94 @@
-# Setting up WSL2 (Windows)
+# Installation sous WSL2 (Windows)
 
-Do these steps **once per person**. Each teammate does them on their own PC.
+À faire **une fois par personne**, sur son propre PC.
 
-## 1. Install WSL2 with Ubuntu
-Open **PowerShell as administrator** and run:
+## 1. Installer WSL2 avec Ubuntu
+
+Dans **PowerShell en administrateur** :
+
 ```powershell
 wsl --install -d Ubuntu-24.04
 ```
-Reboot if asked, then open "Ubuntu" from the Start menu and create a Linux username and password.
-Check that it is version 2:
+
+Redémarrer si demandé, puis ouvrir « Ubuntu » depuis le menu Démarrer et créer un utilisateur
+Linux (nom + mot de passe). Vérifier la version :
+
 ```powershell
 wsl -l -v
 ```
-If VERSION shows 1: `wsl --set-version Ubuntu-24.04 2`.
 
-## 2. (Optional) GPU
-If you have an NVIDIA GPU, update the **Windows** NVIDIA driver. Do **not** install a Linux driver
-inside WSL. Test inside Ubuntu with `nvidia-smi`. No GPU? Everything still works on CPU.
+Si `VERSION` vaut 1 : `wsl --set-version Ubuntu-24.04 2`.
 
-## 3. Work in the Linux filesystem
-Clone the project in your Linux home (`~`), **not** in `/mnt/c/...`. Disk access across the
-Windows boundary is very slow, and videos make it worse.
+## 2. (Facultatif) GPU
 
-## 4. Install the tools
+Avec un GPU NVIDIA, mettre à jour le pilote **Windows** (pas de pilote Linux dans WSL). Tester
+dans Ubuntu avec `nvidia-smi`. Sans GPU, tout fonctionne sur CPU (~76 ms/frame en 640 sur la
+vidéo de test).
+
+## 3. Travailler dans le système de fichiers Linux
+
+Cloner dans le home Linux (`~`), **pas** dans `/mnt/c/...` : les accès disque à travers la
+frontière Windows sont très lents, et les vidéos amplifient le problème.
+
 ```bash
 cd ~
-git clone <URL_OF_YOUR_REPO> trafic-intelligent
+git clone <URL_DU_DEPOT> trafic-intelligent
 cd trafic-intelligent
-bash setup_wsl.sh
 ```
-The script installs system packages, creates `.venv`, installs the Python libraries and prints a
-version check.
 
-## 5. Use VS Code with WSL
-Install VS Code on Windows and the "WSL" extension. From Ubuntu: `code .` opens the project
-with Linux tools. In VS Code choose the interpreter `.venv/bin/python`.
+## 4. Installer les outils
 
-## 6. PostgreSQL (needed from the database step onwards)
+```bash
+bash setup_wsl.sh
+source .venv/bin/activate
+```
+
+Le script installe les paquets système (dont PostgreSQL et ffmpeg), crée `.venv`, installe les
+bibliothèques Python et affiche les versions.
+
+## 5. VS Code avec WSL
+
+Installer VS Code sous Windows et l'extension « WSL ». Depuis Ubuntu : `code .` ouvre le projet
+avec les outils Linux. Choisir l'interpréteur `.venv/bin/python`.
+
+## 6. PostgreSQL (à partir de l'étape base de données)
+
 ```bash
 sudo service postgresql start
-sudo -u postgres psql -c "CREATE USER trafic WITH PASSWORD 'choose_a_password';"
-sudo -u postgres psql -c "CREATE DATABASE trafic OWNER trafic;"
-psql -h localhost -U trafic -d trafic -f src/db/schema.sql
-```
-Never commit the password. Put connection settings in a local `.env` file (already ignored by Git).
-WSL does not always start services automatically: rerun `sudo service postgresql start` after a reboot.
 
-## Troubleshooting
-- `ImportError: libGL.so.1`: run `sudo apt install -y libgl1 libglib2.0-0`.
-- `cv2.imshow` shows nothing: needs Windows 11 (WSLg). On Windows 10, write videos to files instead.
-- Very slow disk: the project is probably under `/mnt/c`. Move it to `~`.
+sudo -u postgres psql -c "CREATE USER trafic WITH PASSWORD 'choisir_un_mot_de_passe';"
+sudo -u postgres psql -c "CREATE DATABASE trafic OWNER trafic;"
+
+cp .env.example .env
+# éditer .env :
+# DATABASE_URL=postgresql+psycopg2://trafic:choisir_un_mot_de_passe@localhost/trafic
+
+python -m src.cli init-db
+```
+
+`schema.sql` n'existe plus : les tables sont créées depuis `src/db/models.py` par `init-db`,
+donc le schéma ne peut plus diverger de la documentation. La commande est idempotente.
+
+Ne jamais committer le mot de passe : `.env` est ignoré par Git.
+
+WSL ne démarre pas toujours les services automatiquement : relancer
+`sudo service postgresql start` après un redémarrage.
+
+Sans PostgreSQL, tout fonctionne en SQLite (`outputs/trafic.db`) : ne pas créer de `.env`, ou
+mettre `DATABASE_URL=sqlite:///outputs/trafic.db`.
+
+## 7. Vérifier
+
+```bash
+pytest -q                            # 41 tests
+python -m src.cli init-db
+python -m src.cli profile
+```
+
+## Dépannage
+
+- `ImportError: libGL.so.1` : `sudo apt install -y libgl1 libglib2.0-0`.
+- `cv2.imshow` n'affiche rien : nécessite Windows 11 (WSLg). Sous Windows 10, écrire les vidéos
+  dans un fichier (`--annotated outputs/annotated.mp4`) au lieu d'afficher.
+- Disque très lent : le projet est probablement sous `/mnt/c`. Le déplacer dans `~`.
+- `psql: command not found` : PostgreSQL n'est pas installé, relancer `bash setup_wsl.sh`.
