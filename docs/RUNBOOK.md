@@ -53,7 +53,9 @@ repartir d'une base propre :
 
 ```bash
 rm -f outputs/trafic.db          # SQLite
-# ou : dropdb trafic && createdb -O trafic trafic && python -m src.cli init-db
+# ou, PostgreSQL (l'utilisateur trafic est propriétaire du schéma) :
+# psql -h localhost -U trafic -d trafic -c "DROP SCHEMA public CASCADE; CREATE SCHEMA public;"
+# python -m src.cli init-db && python -m src.cli ingest --video ...
 ```
 
 ## Replay sans vision
@@ -110,6 +112,16 @@ Une fenêtre non `ok` ne déclenche **jamais** d'alerte et n'en résout **jamais
 
 **Toutes les fenêtres sont fortement négatives** (écart négatif) — calibration absente ou
 faite sur une fenêtre anormale : relancer `calibrate` sur `--window 0` (trafic normal).
+
+**`value too long for type character varying(n)`** — la base a été créée avec un ancien schéma
+(SQLite ne contrôle pas la longueur, PostgreSQL si). Recréer le schéma :
+
+```bash
+psql -h localhost -U trafic -d trafic -c "DROP SCHEMA public CASCADE; CREATE SCHEMA public;"
+python -m src.cli init-db
+```
+
+Puis relancer `profile` et `ingest`. `tests/test_schema.py` empêche la récidive.
 
 ## Vérifications rapides
 

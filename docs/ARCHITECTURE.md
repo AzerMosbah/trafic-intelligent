@@ -88,6 +88,15 @@ La spécification demandait `n=3`, soit 15 minutes de latence : incompatible ave
   **confirmée** si la fenêtre suivante l'est aussi ;
 - `n=2` : alerte directement confirmée à 10 min.
 
+### 7. PostgreSQL est la cible, SQLite le raccourci
+
+Les tests tournent sur SQLite en mémoire (rapide, aucun service). Mais SQLite **n'applique pas**
+`VARCHAR(n)` : une valeur trop longue passe sans bruit, alors que PostgreSQL lève
+`StringDataRightTruncation`. Le premier ingest réel sur PostgreSQL a échoué exactement là
+(`direction VARCHAR(10)` contre `descendante`, 11 caractères). `tests/test_schema.py` vérifie
+désormais que chaque colonne texte est assez large pour toutes les valeurs que le code écrit,
+et la chaîne complète est rejouée sur PostgreSQL avant livraison.
+
 ## Schéma de base
 
 | Table | Clé | Rôle |

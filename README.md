@@ -97,7 +97,7 @@ id | debut               | detectee_le         | ecart_max | latence_s | nom    
 | `config/cameras/` | Configuration des caméras (ligne, coordonnées) |
 | `data/videos/` | Vidéos de test (**non versionnées**) |
 | `notebooks/` | Expériences et notes de cours |
-| `tests/` | Tests automatisés (41 tests) |
+| `tests/` | Tests automatisés (46 tests) |
 | `docs/` | Installation, évaluation, runbook |
 
 ## Paramètres
@@ -126,7 +126,7 @@ id | debut               | detectee_le         | ecart_max | latence_s | nom    
 ## Tests
 
 ```bash
-pytest -q          # 41 tests, SQLite en mémoire
+pytest -q          # 46 tests, SQLite en mémoire
 ```
 
 ## Équipe

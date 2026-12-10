@@ -55,7 +55,7 @@ passages = Table(
     Column("score_confiance", Float),
     Column("track_id", Integer),
     Column("frame_idx", Integer),
-    Column("direction", String(10)),
+    Column("direction", String(12)),                 # "descendante" = 11 characters
     CheckConstraint("score_confiance BETWEEN 0 AND 1", name="ck_passages_score"),
     UniqueConstraint("run_id", "track_id", name="uq_passages_run_track"),
     Index("idx_passages_cam_time", "camera_id", "horodatage"),

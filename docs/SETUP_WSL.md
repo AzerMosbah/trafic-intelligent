@@ -80,7 +80,7 @@ mettre `DATABASE_URL=sqlite:///outputs/trafic.db`.
 ## 7. Vérifier
 
 ```bash
-pytest -q                            # 41 tests
+pytest -q                            # 46 tests
 python -m src.cli init-db
 python -m src.cli profile
 ```
