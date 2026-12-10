@@ -6,6 +6,15 @@ from src.anomaly.gap import add_gap
 from src.profile.build_profile import build_profile
 from src.synthetic.generate_history import add_incident, generate_flow
 
+def test_tuned_params_catch_a_partial_blockage():
+    profile = build_profile(generate_flow("2026-09-14", days=42), weeks=6)
+    week = generate_flow("2026-10-26", days=7, seed=123)
+    week = add_incident(week, "2026-10-28 14:00", "2026-10-28 15:30", drop=0.40)
+    df = add_gap(week, profile)
+    assert run_detector(df, Params()) == []                  # the default (0.60, n=3) misses it
+    alerts = run_detector(df, TUNED)
+    assert len(alerts) == 1 and alerts[0].start == pd.Timestamp("2026-10-28 14:00")
+
 
 def feed(gaps, params=Params()):
     """Feed a list of gaps, one per 5-minute window starting at 14:00. Returns (detector, events)."""

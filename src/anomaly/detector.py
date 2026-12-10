@@ -22,6 +22,11 @@ class Params:
     resolve_threshold: float = 0.20   # gap below which a window is "back to normal"
     m: int = 3                        # consecutive calm windows needed to end the alert
 
+# Chosen with the parameter study in notebooks/06_evaluation.ipynb: the threshold lies between
+# the normal noise (about 0.11) and the gap of a 40% drop (0.31 to 0.47); n=2 is the smallest
+# confirmation that protects against a single-window glitch.
+TUNED = Params(threshold=0.25, n=2)
+
 
 @dataclass
 class Alert:
