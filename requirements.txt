@@ -1,7 +1,14 @@
+# =============================================================================
+# Dépendances du projet trafic-intelligent
+# =============================================================================
+# Installation :  pip install -r requirements.txt
+# (dans un venv activé :  source .venv/bin/activate)
+# =============================================================================
+
 # Computer vision
 opencv-python>=4.8
 numpy>=1.24
-ultralytics>=8.3      # YOLO (also installs PyTorch)
+ultralytics>=8.3          # YOLOv8 (installe aussi PyTorch CPU)
 
 # Data / time series
 pandas>=2.0
@@ -11,11 +18,22 @@ PyYAML>=6.0
 
 # Database
 sqlalchemy>=2.0
-psycopg2-binary>=2.9  # PostgreSQL driver
+psycopg2-binary>=2.9      # Driver PostgreSQL (requis pour la base cible)
 
-# Plots and notebooks
+# Plots et notebooks (optionnel pour le code, requis pour les notebooks)
 matplotlib>=3.7
 jupyter>=1.0
 
 # Tests
 pytest>=7.0
+
+# =============================================================================
+# Notes :
+# - PyTorch est installé automatiquement par ultralytics (version CPU par défaut).
+#   Pour GPU : voir https://pytorch.org/get-started/locally/
+# - psycopg2-binary est la version précompilée ; sur certaines architectures
+#   exotiques, utiliser psycopg2 (compilation nécessaire).
+# - Aucune dépendance externe non-Python n'est dans ce fichier :
+#   ffmpeg, PostgreSQL, libgl1 s'installent via le gestionnaire de paquets système
+#   (apt, brew, etc.) — voir setup_wsl.sh et README.md.
+# =============================================================================
